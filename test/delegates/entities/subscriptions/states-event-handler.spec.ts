@@ -50,4 +50,65 @@ describe('StatesEventHandler', () => {
     expect(calls).to.have.length(1);
     expect(calls[0]).to.be.undefined;
   });
+
+  describe('ev.a for an entity already known', () => {
+    const known: HassEntity = {
+      entity_id: 'light.a',
+      state: 'on',
+      attributes: { brightness: 255, modes: ['a', 'b'] },
+      last_changed: '1970-01-01T00:00:10.000Z',
+      last_updated: '1970-01-01T00:00:20.000Z',
+    };
+    const comp = {
+      s: 'on',
+      a: { brightness: 255, modes: ['a', 'b'] },
+      c: '',
+      lc: 10,
+      lu: 20,
+    };
+
+    const setup = () => {
+      const calls: Array<HassEntity | undefined> = [];
+      const listeners = new Map([
+        ['light.a', new Set([(s: HassEntity | undefined) => calls.push(s)])],
+      ]);
+      const state = new Map<string, HassEntity>([['light.a', known]]);
+      const hass = { states: {} } as unknown as HomeAssistant;
+      return {
+        calls,
+        state,
+        handler: new StatesEventHandler(listeners, state, hass),
+      };
+    };
+
+    it('stays quiet and keeps the existing object when nothing changed', () => {
+      const { calls, state, handler } = setup();
+      handler.handle({ a: { 'light.a': comp }, c: {} });
+      expect(calls).to.have.length(0);
+      expect(state.get('light.a')).to.equal(known);
+    });
+
+    it('notifies when the state differs', () => {
+      const { calls, state, handler } = setup();
+      handler.handle({ a: { 'light.a': { ...comp, s: 'off' } }, c: {} });
+      expect(calls).to.have.length(1);
+      expect(calls[0]).to.deep.include({ state: 'off' });
+      expect(state.get('light.a')).to.not.equal(known);
+    });
+
+    it('notifies when a nested attribute differs', () => {
+      const { calls, handler } = setup();
+      handler.handle({
+        a: { 'light.a': { ...comp, a: { brightness: 255, modes: ['a'] } } },
+        c: {},
+      });
+      expect(calls).to.have.length(1);
+    });
+
+    it('notifies when last_updated differs', () => {
+      const { calls, handler } = setup();
+      handler.handle({ a: { 'light.a': { ...comp, lu: 30 } }, c: {} });
+      expect(calls).to.have.length(1);
+    });
+  });
 });

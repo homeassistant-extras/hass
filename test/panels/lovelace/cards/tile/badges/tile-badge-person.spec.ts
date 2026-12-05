@@ -36,7 +36,7 @@ describe('tile-badge-person.ts', () => {
     it('should render badge with zone icon when person is in a zone', async () => {
       const stateObj = s('person.test', 'living_room');
       const result = renderPersonBadge(stateObj, mockHass);
-      expect(result).to.not.equal(undefined);
+      expect(result).to.not.be.undefined;
 
       const el = await fixture(result as TemplateResult);
       expect(el.tagName.toLowerCase()).to.equal('ha-tile-badge');
@@ -46,7 +46,7 @@ describe('tile-badge-person.ts', () => {
     it('should render badge with home icon when person is at home', async () => {
       const stateObj = s('person.test', 'home');
       const result = renderPersonBadge(stateObj, mockHass);
-      expect(result).to.not.equal(undefined);
+      expect(result).to.not.be.undefined;
 
       const el = await fixture(result as TemplateResult);
       expect(el.tagName.toLowerCase()).to.equal('ha-tile-badge');
@@ -58,7 +58,7 @@ describe('tile-badge-person.ts', () => {
     it('should render badge with export icon when person is not home', async () => {
       const stateObj = s('person.test', 'not_home');
       const result = renderPersonBadge(stateObj, mockHass);
-      expect(result).to.not.equal(undefined);
+      expect(result).to.not.be.undefined;
 
       const el = await fixture(result as TemplateResult);
       expect(el.tagName.toLowerCase()).to.equal('ha-tile-badge');

@@ -162,9 +162,11 @@ export const SubscribeEntityStateMixin = <
 
     /**
      * Handle a state update for a single entity. Reassign `states` with a new
-     * object reference so Lit detects the change and re-renders.
+     * object reference so Lit detects the change and re-renders. A delivery of
+     * the object we already hold is skipped so it doesn't cost an update.
      */
     private _onState(entityId: string, state: HassEntity | undefined): void {
+      if (this.states[entityId] === state) return;
       this.states = { ...this.states, [entityId]: state };
     }
   }

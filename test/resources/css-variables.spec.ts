@@ -22,7 +22,7 @@ describe('css-variables.ts', () => {
 
     it('should handle an empty array by returning undefined', () => {
       const result = computeCssVariable([]);
-      expect(result).to.equal(undefined);
+      expect(result).to.be.undefined;
     });
 
     it('should properly format CSS variables with hyphens and numbers', () => {
@@ -35,6 +35,12 @@ describe('css-variables.ts', () => {
       const arrayResult = computeCssVariable(['--single-var']);
       expect(arrayResult).to.equal('var(--single-var)');
       expect(arrayResult).to.equal(stringResult);
+    });
+
+    it('should not mutate the input array', () => {
+      const props = ['--first', '--second', '--third'];
+      computeCssVariable(props);
+      expect(props).to.deep.equal(['--first', '--second', '--third']);
     });
 
     it('should apply fallbacks in the correct order', () => {

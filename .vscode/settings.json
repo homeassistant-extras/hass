@@ -1,0 +1,6 @@
+{
+  "sonarlint.connectedMode.project": {
+    "connectionId": "homeassistant-extras",
+    "projectKey": "homeassistant-extras_hass"
+  }
+}

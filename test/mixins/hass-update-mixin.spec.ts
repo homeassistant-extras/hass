@@ -107,8 +107,12 @@ describe('HassUpdateMixin', () => {
   it('no-ops when getRootNode returns self (no scope)', () => {
     const el = new TestElement() as unknown as Mixed;
     (el as any).getRootNode = () => el;
-    el.connectedCallback();
     // No throw, no listener attached. Disconnecting also a no-op.
-    el.disconnectedCallback();
+    expect(() => {
+      el.connectedCallback();
+      el.disconnectedCallback();
+    }).to.not.throw();
+    // Nothing was subscribed, so hass is never populated.
+    expect(el.hass).to.be.undefined;
   });
 });

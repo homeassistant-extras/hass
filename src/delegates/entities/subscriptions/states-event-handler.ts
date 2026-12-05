@@ -14,6 +14,7 @@ import {
   applyDiff,
   compressedToEntityState,
   isMeaningfulChange,
+  isSameEntityState,
 } from '../subscribe-entities';
 
 export type Listener = (state: HassEntity | undefined) => void;
@@ -37,6 +38,11 @@ export class StatesEventHandler {
     for (const [entityId, comp] of Object.entries(added)) {
       if (!this._listeners.has(entityId)) continue;
       const state = compressedToEntityState(entityId, comp);
+      // An add can repeat what listeners already hold: the first event after
+      // subscribing echoes the `hass.states` snapshot, and every resubscribe
+      // re-sends all entities. Keep the existing object and stay quiet.
+      const known = this._state.get(entityId);
+      if (known && isSameEntityState(known, state)) continue;
       this._state.set(entityId, state);
       this._notify(entityId, state);
     }

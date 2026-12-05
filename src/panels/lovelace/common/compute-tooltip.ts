@@ -20,7 +20,8 @@ function computeActionTooltip(
   config: ActionConfig,
   isHold: boolean,
 ) {
-  if (!config || !config.action || config.action === 'none') {
+  // Diverges from upstream (Sonar S6582): optional chain, same semantics
+  if (!config?.action || config.action === 'none') {
     return '';
   }
 

@@ -183,6 +183,45 @@ describe('SubscribeEntityStateMixin', () => {
     });
   });
 
+  it('should not reassign states when the add event repeats the snapshot', async () => {
+    clock = useFakeTimers();
+    const snapshot = {
+      entity_id: 'light.bedroom',
+      state: 'on',
+      attributes: { friendly_name: 'Bedroom Light' },
+      last_changed: '1970-01-01T00:00:10.000Z',
+      last_updated: '1970-01-01T00:00:20.000Z',
+    };
+    hass = {
+      ...hass,
+      connection: { ...hass.connection },
+      states: { 'light.bedroom': snapshot },
+    } as unknown as HomeAssistant;
+    element.hass = hass;
+    element['entities'] = ['light.bedroom'];
+
+    element.connectedCallback();
+    const afterSnapshot = element['states'];
+    expect(afterSnapshot['light.bedroom']).to.deep.equal(snapshot);
+
+    clock.tick(RESUBSCRIBE_DEBOUNCE_MS);
+    await Promise.resolve();
+    capturedCallback!({
+      a: {
+        'light.bedroom': {
+          s: 'on',
+          a: { friendly_name: 'Bedroom Light' },
+          c: '',
+          lc: 10,
+          lu: 20,
+        },
+      },
+      c: {},
+    });
+
+    expect(element['states']).to.equal(afterSnapshot);
+  });
+
   it('should compose entity and entities, de-duping overlap', async () => {
     clock = useFakeTimers();
     element.hass = hass;

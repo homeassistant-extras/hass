@@ -20,7 +20,8 @@ export const slugify = (value: string, delimiter = '_') => {
       .replace(p, (c) => b.charAt(a.indexOf(c))) // Replace special characters
       .replaceAll(/(\d),(?=\d)/g, '$1') // Remove Commas between numbers
       .replaceAll(/[^a-z0-9]+/g, delimiter) // Replace all non-word characters
-      .replaceAll(new RegExp(`(${delimiter})\\1+`, 'g'), '$1') // Replace multiple delimiters with single delimiter
+      // String.raw avoids escaping the backreference (Sonar S7780)
+      .replaceAll(new RegExp(String.raw`(${delimiter})\1+`, 'g'), '$1') // Replace multiple delimiters with single delimiter
       .replace(new RegExp(`^${delimiter}+`), '') // Trim delimiter from start of text
       .replace(new RegExp(`${delimiter}+$`), ''); // Trim delimiter from end of text
 

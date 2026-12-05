@@ -82,11 +82,13 @@ export const fireEvent = <HassEvent extends ValidHassDomEvent>(
   options = options || {};
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment -- upstream HA
   // @ts-ignore
-  detail = detail === null || detail === undefined ? {} : detail;
+  // Diverges from upstream (Sonar S6606): `??` is equivalent to the explicit
+  // null/undefined ternaries used upstream.
+  detail = detail ?? {};
   const event = new Event(type, {
-    bubbles: options.bubbles === undefined ? true : options.bubbles,
+    bubbles: options.bubbles ?? true,
     cancelable: Boolean(options.cancelable),
-    composed: options.composed === undefined ? true : options.composed,
+    composed: options.composed ?? true,
   });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- upstream HA Event detail
   (event as any).detail = detail;

@@ -30,6 +30,43 @@ export function compressedToEntityState(
   };
 }
 
+/** Structural equality for JSON-like attribute values. */
+function valuesEqual(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (
+    typeof a !== 'object' ||
+    typeof b !== 'object' ||
+    a === null ||
+    b === null ||
+    Array.isArray(a) !== Array.isArray(b)
+  ) {
+    return false;
+  }
+  const aRec = a as Record<string, unknown>;
+  const bRec = b as Record<string, unknown>;
+  const aKeys = Object.keys(aRec);
+  if (aKeys.length !== Object.keys(bRec).length) return false;
+  return aKeys.every(
+    (key) => Object.hasOwn(bRec, key) && valuesEqual(aRec[key], bRec[key]),
+  );
+}
+
+/**
+ * True when two states carry the same value, ignoring object identity and
+ * `context`. Used to drop redundant deliveries, e.g. the `subscribe_entities`
+ * add event repeating what the `hass.states` snapshot already gave us, or a
+ * resubscribe re-sending every entity.
+ */
+export function isSameEntityState(a: HassEntity, b: HassEntity): boolean {
+  return (
+    a.entity_id === b.entity_id &&
+    a.state === b.state &&
+    a.last_changed === b.last_changed &&
+    a.last_updated === b.last_updated &&
+    valuesEqual(a.attributes, b.attributes)
+  );
+}
+
 export function isMeaningfulChange(diff: EntityDiff): boolean {
   const add = diff['+'];
   const remove = diff['-'];

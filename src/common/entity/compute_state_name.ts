@@ -10,7 +10,8 @@ export const computeStateNameFromEntityAttributes = (
   attributes: Record<string, unknown>,
 ): string =>
   attributes.friendly_name === undefined
-    ? computeObjectId(entityId).replace(/_/g, ' ')
+    ? // Diverges from upstream (Sonar S7781): replaceAll over replace with /g
+      computeObjectId(entityId).replaceAll('_', ' ')
     : (attributes.friendly_name ?? '').toString();
 
 export const computeStateName = (stateObj: HassEntity): string =>
