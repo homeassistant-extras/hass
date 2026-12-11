@@ -114,5 +114,24 @@ describe('subscribe-entities', () => {
       });
       expect(next.attributes).to.deep.equal({});
     });
+
+    it('sets last_changed and last_updated from add.lc', () => {
+      const next = applyDiff(base(), 'light.x', { '+': { s: 'on', lc: 10 } });
+      expect(next.last_changed).to.equal('1970-01-01T00:00:10.000Z');
+      expect(next.last_updated).to.equal('1970-01-01T00:00:10.000Z');
+    });
+
+    it('sets only last_updated from add.lu', () => {
+      const next = applyDiff(base(), 'light.x', {
+        '+': { a: { brightness: 50 }, lu: 20 },
+      });
+      expect(next.last_changed).to.equal('1970-01-01T00:00:00.000Z');
+      expect(next.last_updated).to.equal('1970-01-01T00:00:20.000Z');
+    });
+
+    it('lets add.lc win over add.lu', () => {
+      const next = applyDiff(base(), 'light.x', { '+': { lc: 10, lu: 20 } });
+      expect(next.last_updated).to.equal('1970-01-01T00:00:10.000Z');
+    });
   });
 });

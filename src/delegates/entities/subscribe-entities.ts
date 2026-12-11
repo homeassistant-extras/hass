@@ -92,8 +92,13 @@ export function applyDiff(
   if (add) {
     if (add.s !== undefined) state = add.s;
     if (add.a) Object.assign(attributes, add.a);
-    if (add.lc) last_changed = new Date(add.lc * 1000).toISOString();
-    if (add.lu) last_updated = new Date(add.lu * 1000).toISOString();
+    // HA omits `lu` when it equals `lc`, so `lc` sets both (matches
+    // home-assistant-js-websocket's states.ts).
+    if (add.lc) {
+      last_updated = last_changed = new Date(add.lc * 1000).toISOString();
+    } else if (add.lu) {
+      last_updated = new Date(add.lu * 1000).toISOString();
+    }
   }
   if (remove?.a) {
     for (const key of remove.a) delete attributes[key];
