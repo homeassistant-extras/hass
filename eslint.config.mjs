@@ -2,4 +2,5 @@ import { createLibraryEslintConfig } from '@homeassistant-extras/config/eslint/l
 
 export default createLibraryEslintConfig({
   tsconfigRootDir: import.meta.dirname,
+  files: ['.ncurc.cjs'],
 });
